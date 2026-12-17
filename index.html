@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cómo organizamos el dinero del hogar?</title>
+<meta name="claude:search" content="Encuesta anónima para móvil sobre cómo se organizan los hogares para gestionar el dinero del día a día: cuentas, aportaciones, reparto de gastos y herramientas. Se responde sección a sección, con saltos según el tipo de hogar, avance automático y barra de progreso. Parecida a un formulario online.">
+<meta name="description" content="Encuesta anónima de unos 7 minutos sobre cómo organizan los hogares el dinero del día a día.">
+<meta property="og:title" content="¿Cómo organizamos el dinero del hogar?">
+<meta property="og:description" content="Encuesta anónima de unos 7 minutos sobre cuentas, aportaciones y reparto de gastos en casa.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm questionnaire a household fills in on the sofa, phone in hand
+   IDEA a well-made paper form: one section per sheet, clear numbering, big tick boxes
+   PICTURE the form itself, opening at the top under a slim oxford-blue band with progress
+   COLOUR white sheet, oxford blue #0b1f4b band and ink, magenta #e0115f for selection and progress
+   TYPE Red Hat Display 700 for titles + Red Hat Text for everything else
+   LAYOUT one centred 640px column; on phones full width, sticky band on top, Atrás/Siguiente pinned at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f8,#070f26);--sheet:light-dark(#ffffff,#0f1a3a);--ink:light-dark(#0b1f4b,#e8ecf7);--soft:light-dark(#4a5677,#a9b3cf);--line:light-dark(#d5d9e6,#2a375d);--band:light-dark(#0b1f4b,#0b1f4b);--acc:light-dark(#e0115f,#ff4f8f);--accbg:light-dark(#fdeaf1,#3a1430);--err:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--band);color:#fff}
+.top .in{max-width:640px;margin:0 auto;padding:10px 16px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{flex:1;font-weight:600;font-size:15px;white-space:nowrap}
+.proto[hidden]{display:none}
+.proto{text-align:center;max-width:fit-content;flex:1 1 auto;font-size:13px;font-weight:500;background:#ffffff22;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.rev{font-size:13px;color:#fff;background:none;border:1px solid #ffffff66;border-radius:99px;padding:3px 10px;min-height:30px}
+body:not(.rv) #rev{display:none}
+.rev[aria-pressed=true]{background:#fff;color:var(--band)}
+.rev.all{display:none}
+body.rv.review .rev.all{display:inline-block}
+.secsep{margin:30px 0 10px;font-size:14px;color:var(--soft);font-weight:600}
+.bar{height:5px;background:#ffffff26}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .35s ease}
+</style>
+<header class="top">
+  <div class="in">
+    <span class="brand">Economía del hogar</span>
+    <span class="proto" id="mode" hidden></span>
+    <button class="rev" id="rev" aria-pressed="false">Ver IDs y rutas</button>
+    <button class="rev all" id="all">Ver todo el cuestionario</button>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+</header>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:20px 16px 120px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+.head{border-top:6px solid var(--acc)}
+.head h1{font-size:clamp(30px,7vw,40px);margin-bottom:12px}
+.head h2{font-size:clamp(24px,6vw,30px);margin-bottom:6px}
+.kicker{font-size:14px;color:var(--soft);margin:0 0 6px}
+.lead{margin:0;color:var(--ink)}
+.desc{margin:6px 0 0;color:var(--soft)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.facts li{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;white-space:nowrap}
+</style>
+<main id="app">
+  <section class="sheet head" id="intro">
+    <h1 id="ttl">¿Cómo organizamos el dinero del hogar?</h1>
+    <p class="lead" id="introtxt"></p>
+    <ul class="facts"><li>Unos 7 minutos</li><li>Anónima</li><li>Una respuesta por hogar</li></ul>
+  </section>
+</main>
+
+<style>
+.q{scroll-margin-top:80px}
+.q h3{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 4px}
+.q .req{color:var(--acc);margin-left:2px}
+.q .help{font-size:14px;color:var(--soft);margin:0 0 12px}
+.q.bad{border-color:var(--err);box-shadow:inset 3px 0 0 var(--err)}
+.q .msg{display:none;color:var(--err);font-size:14px;margin:10px 0 0}
+.q.bad .msg{display:block}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--soft)}
+.opt input[type=radio],.opt input[type=checkbox]{appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--soft);background:var(--sheet);display:grid;place-content:center}
+.opt input[type=radio]{border-radius:50%}
+.opt input[type=checkbox]{border-radius:5px}
+.opt input:checked{border-color:var(--acc);background:var(--acc)}
+.opt input[type=radio]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.opt input[type=checkbox]:checked::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.opt input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt:has(input:checked){border-color:var(--acc);background:var(--accbg)}
+.opt span{flex:1}
+.opt.rk input{position:absolute;opacity:0;pointer-events:none}
+.badge{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;font-weight:700;font-size:14px;line-height:1}
+.opt.rk:has(input:checked) .badge{background:var(--acc);border-color:var(--acc);color:#fff}
+.opt.rk:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.full{font-size:14px;color:var(--acc);margin:10px 0 0;min-height:1.2em}
+.sub{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.sub[hidden]{display:none}
+.sub label{display:block;font-weight:600;margin-bottom:2px}
+.sub .help{margin:0 0 6px}
+input.free{display:block;width:100%;font:16px "Red Hat Text",sans-serif;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px}
+input.free:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:transparent}
+.other{display:none;width:100%;margin-top:8px;font:16px "Red Hat Text",sans-serif;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.other.on{display:block}
+textarea.free{display:block;width:100%;min-height:110px;margin-top:10px;font:16px/1.5 "Red Hat Text",sans-serif;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+.other:focus,textarea.free:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:transparent}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.scale label{display:grid;place-items:center;min-height:52px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:18px;cursor:pointer}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
+.scale label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:6px}
+.meta{display:none;font-size:13px;color:var(--acc);font-weight:600;margin:0 0 4px}
+.route{display:none;font-size:13px;color:var(--soft);white-space:nowrap}
+body.review .meta,body.review .route{display:inline-block}
+body.review .meta{display:block}
+</style>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.nav .in{max-width:640px;margin:0 auto;padding:12px 16px;display:flex;gap:10px;align-items:center}
+.btn{min-height:48px;padding:0 22px;border-radius:99px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font-weight:600}
+.btn.go{flex:1;background:var(--band);border-color:var(--band);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn[hidden]{display:none}
+.step{font-size:14px;color:var(--soft);white-space:nowrap}
+.done h2{font-size:clamp(28px,7vw,38px);margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.stats div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font-family:"Red Hat Display",sans-serif;font-size:26px;line-height:1.1;white-space:nowrap}
+.stats small{font-size:13px;color:var(--soft)}
+.path{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ans{font-size:14px;margin:0;padding:0;list-style:none}
+.ans li{padding:8px 0;border-top:1px solid var(--line)}
+.ans b{display:block;font-weight:600}
+.err{color:var(--err);margin:12px 0 0}
+.note{border-left:4px solid var(--acc);padding:2px 0 2px 12px;margin:16px 0 0;color:var(--ink)}
+.copied{font-size:14px;color:var(--soft);margin-left:8px}
+#copybox{display:none;width:100%;min-height:140px;margin-top:10px;font:13px/1.4 ui-monospace,monospace}
+</style>
+<nav class="nav">
+  <div class="in">
+    <button class="btn" id="back" hidden>Atrás</button>
+    <span class="step" id="step"></span>
+    <button class="btn go" id="next">Empezar</button>
+  </div>
+</nav>
+
+<script>
+{
+const D = {"title": "¿Cómo organizamos el dinero del hogar?", "intro": "Estamos investigando cómo se organizan los hogares para gestionar el dinero del día a día: cuentas, aportaciones, reparto de gastos y herramientas. Son unos 7 minutos y no hay respuestas correctas ni incorrectas. Participar es voluntario y anónimo: no pedimos nombres, correos, datos bancarios ni importes exactos, y no registramos tu dirección IP. Las respuestas se guardan en una hoja de cálculo privada (Google Drive) y solo se analizarán de forma agrupada. Por favor, una sola respuesta por hogar, pensando en cómo funcionáis hoy y no en cómo os gustaría.", "fin": "¡Gracias por participar! Si conoces hogares que se organicen de forma distinta al vuestro, compárteles el cuestionario: es lo que más nos ayuda.", "secs": [{"id": "S1", "title": "Tu hogar", "desc": "Por hogar entendemos las personas que comparten habitualmente los gastos del día a día.", "next": null, "optional": false}, {"id": "S2", "title": "Hijos e hijas", "desc": "Dos preguntas rápidas sobre el dinero de los hijos e hijas.", "next": "S3", "optional": false}, {"id": "S2b", "title": "Hijos e hijas", "desc": "Dos preguntas rápidas sobre los gastos de los hijos e hijas.", "next": "S7", "optional": false}, {"id": "S3", "title": "Cómo os organizáis", "desc": "Cuentas, aportaciones y reparto del dinero del día a día. No incluyas cuentas de ahorro.", "next": null, "optional": false}, {"id": "S4a", "title": "Dinero para gastos personales", "desc": "", "next": "S5", "optional": false}, {"id": "S4b", "title": "Aportaciones a la cuenta común", "desc": "", "next": "S5", "optional": false}, {"id": "S4c", "title": "Reparto sin cuenta común", "desc": "", "next": "S6a", "optional": false}, {"id": "S5", "title": "Pagos y cobros desde cuentas personales", "desc": "Situaciones habituales cuando hay cuentas personales además de la común.", "next": "S6a", "optional": false}, {"id": "S6a", "title": "Ajustes entre cuentas", "desc": "Cómo y cada cuánto se mueve el dinero entre vosotros.", "next": "S6b", "optional": false}, {"id": "S6b", "title": "Ingresos extra, ahorro y Bizum", "desc": "Aquí sí hablamos del ahorro, que puede organizarse de forma distinta al dinero cotidiano.", "next": "S7", "optional": false}, {"id": "S7", "title": "Bancos y medios de pago", "desc": "Si vives solo/a, responde pensando en ti.", "next": "S8", "optional": false}, {"id": "S8", "title": "Gestión cotidiana", "desc": "", "next": "S9", "optional": false}, {"id": "S9", "title": "Valoración y dificultades", "desc": "", "next": "S10", "optional": false}, {"id": "S10", "title": "Para terminar", "desc": "Preguntas opcionales para conocer la diversidad de quienes responden.", "next": null, "optional": true}], "qs": [{"id": "Q01", "s": "S1", "t": "¿Quiénes forman la economía de vuestro hogar?", "k": "radio", "o": [{"l": "Vivo solo/a", "d": "S7", "x": false}, {"l": "Pareja sin hijos/as", "d": "S3", "x": false}, {"l": "Pareja con hijos/as u otras personas a cargo", "d": "S2", "x": false}, {"l": "Un adulto con hijos/as u otras personas a cargo", "d": "S2b", "x": false}, {"l": "Varios adultos que comparten gastos (compañeros/as de piso, padres con hijos/as adultos que aportan…)", "d": "S3", "x": false}, {"l": "Otra composición (podrás explicarla al final)", "d": "S3", "x": false}], "r": true, "h": "Cuenta solo a quienes comparten los gastos del día a día. Las personas a cargo pueden ser hijos/as u otros familiares dependientes.", "n": 0}, {"id": "Q02", "s": "S1", "t": "¿Con qué regularidad se reciben los ingresos del hogar?", "k": "radio", "o": [{"l": "Todos se reciben en fechas fijas", "d": null, "x": false}, {"l": "Unos en fechas fijas y otros en fechas variables", "d": null, "x": false}, {"l": "Todos se reciben en fechas variables", "d": null, "x": false}, {"l": "Actualmente el hogar no tiene ingresos regulares", "d": null, "x": false}], "r": true, "h": "Incluye todas las fuentes: nóminas, pensiones, actividad por cuenta propia, alquileres…", "n": 0}, {"id": "Q03", "s": "S1", "t": "¿Y cómo de estables son sus importes?", "k": "radio", "o": [{"l": "Estables: varían poco de un periodo a otro", "d": null, "x": false}, {"l": "Unos estables y otros variables", "d": null, "x": false}, {"l": "Variables: cambian de forma apreciable", "d": null, "x": false}, {"l": "No aplica: el hogar no tiene ingresos regulares", "d": null, "x": false}], "r": true, "h": "Una nómina fija es un ingreso estable; uno que depende de horas, comisiones o proyectos es variable.", "n": 0}, {"id": "Q04", "s": "S2", "t": "¿Dais una paga a algún hijo o hija? ¿De qué dinero sale?", "k": "radio", "o": [{"l": "No damos paga", "d": null, "x": false}, {"l": "Sí, sale de la economía común", "d": null, "x": false}, {"l": "Sí, sale del dinero personal de uno de los adultos", "d": null, "x": false}, {"l": "Sí, unas veces de un sitio y otras de otro", "d": null, "x": false}, {"l": "Otra situación", "d": null, "x": true}], "r": true, "h": "Incluye cualquier asignación periódica para sus gastos, aunque sea en efectivo.", "n": 0}, {"id": "Q05", "s": "S2", "t": "¿Algún hijo o hija tiene una cuenta o tarjeta propia en la que le ingresáis dinero?", "k": "radio", "o": [{"l": "Sí", "d": null, "x": false}, {"l": "No", "d": null, "x": false}], "r": true, "h": "Por ejemplo, una cuenta joven o una tarjeta prepago.", "n": 0}, {"id": "Q06", "s": "S2b", "t": "¿Compartes los gastos de tus hijos/as con alguien que no vive en el hogar, como el otro progenitor?", "k": "radio", "o": [{"l": "No", "d": null, "x": false}, {"l": "Sí, mediante una pensión de importe fijo", "d": null, "x": false}, {"l": "Sí, repartiendo los gastos según van surgiendo", "d": null, "x": false}, {"l": "Sí, con pensión y además reparto de algunos gastos", "d": null, "x": false}, {"l": "Otra situación", "d": null, "x": true}], "r": true, "h": "Si la persona a cargo no es un hijo o hija, marca «No».", "n": 0}, {"id": "Q07", "s": "S2b", "t": "¿Alguno de tus hijos/as tiene una cuenta o tarjeta propia en la que le ingresas dinero?", "k": "radio", "o": [{"l": "Sí", "d": null, "x": false}, {"l": "No", "d": null, "x": false}], "r": true, "h": "Por ejemplo, una cuenta joven o una tarjeta prepago.", "n": 0}, {"id": "Q08", "s": "S3", "t": "¿Quién se ocupa habitualmente de organizar el dinero del hogar?", "k": "radio", "o": [{"l": "Una persona, principalmente", "d": null, "x": false}, {"l": "Lo hacemos entre todos/as", "d": null, "x": false}, {"l": "Cada uno/a gestiona su parte", "d": null, "x": false}, {"l": "Nadie de forma habitual", "d": null, "x": false}], "r": true, "h": "", "n": 0}, {"id": "Q09", "s": "S3", "t": "¿Cuál de estas opciones describe mejor cómo organizáis el dinero del día a día?", "k": "radio", "o": [{"l": "Todo el dinero se junta y se paga casi todo desde ahí; no hay cuentas personales para el día a día", "d": "S6b", "x": false}, {"l": "Los ingresos van a una cuenta común y desde ella cada uno recibe dinero para sus gastos personales", "d": "S4a", "x": false}, {"l": "Cada uno cobra en su cuenta y aporta una parte a una cuenta o fondo común; el resto es personal", "d": "S4b", "x": false}, {"l": "No hay cuenta común: cada uno paga desde sus cuentas y os repartís los gastos", "d": "S4c", "x": false}, {"l": "Otra organización (podrás explicarla al final)", "d": "S5", "x": false}], "r": true, "h": "Piensa en los ingresos y gastos cotidianos, no en el ahorro. Si os parecéis a varias, elige la más cercana.", "n": 0}, {"id": "Q10", "s": "S3", "t": "¿Cuántos adultos del hogar tienen ingresos propios?", "k": "radio", "o": [{"l": "Todos", "d": null, "x": false}, {"l": "Solo uno", "d": null, "x": false}, {"l": "Algunos sí y otros no", "d": null, "x": false}], "r": true, "h": "", "n": 0}, {"id": "Q11", "s": "S4a", "t": "¿Cómo llega a cada adulto el dinero para sus gastos personales?", "k": "radio", "o": [{"l": "Una cantidad fija cada mes (o cada periodo)", "d": null, "x": false}, {"l": "Se repone lo necesario para que cada cuenta personal tenga un saldo acordado", "d": null, "x": false}, {"l": "Un porcentaje de los ingresos", "d": null, "x": false}, {"l": "Cuando alguien lo necesita, sin cantidad pactada", "d": null, "x": false}, {"l": "Otra forma", "d": null, "x": true}], "r": true, "h": "Elige la regla habitual.", "n": 0}, {"id": "Q12", "s": "S4b", "t": "¿Cómo decidís cuánto aporta cada adulto a la cuenta común?", "k": "radio", "o": [{"l": "Cada uno aporta todo lo que cobra", "d": null, "x": false}, {"l": "La misma cantidad fija cada uno", "d": null, "x": false}, {"l": "Cantidades fijas distintas", "d": null, "x": false}, {"l": "Un total repartido con porcentajes pactados (p. ej., 60/40), sin recalcular", "d": null, "x": false}, {"l": "Un total repartido según lo que gana cada uno, que se recalcula cuando cambian los ingresos", "d": null, "x": false}, {"l": "El mismo porcentaje de los ingresos de cada uno (p. ej., el 30 %)", "d": null, "x": false}, {"l": "Según las necesidades del momento", "d": null, "x": false}, {"l": "Otra forma", "d": null, "x": true}], "r": true, "h": "Elige la regla habitual. Lo que no se aporta se queda en la cuenta personal.", "n": 0}, {"id": "Q13", "s": "S4c", "t": "¿Cómo os repartís los gastos del hogar?", "k": "radio", "o": [{"l": "A partes iguales", "d": null, "x": false}, {"l": "Con porcentajes acordados (p. ej., 60/40)", "d": null, "x": false}, {"l": "En proporción a los ingresos de cada uno", "d": null, "x": false}, {"l": "Cada uno se encarga de unas facturas o tipos de gasto, sin compensar diferencias", "d": null, "x": false}, {"l": "Una persona asume todos o casi todos los gastos", "d": null, "x": false}, {"l": "Depende del gasto (p. ej., fijos a medias y vacaciones según ingresos)", "d": null, "x": false}, {"l": "No hay un acuerdo definido", "d": null, "x": false}, {"l": "Otra forma", "d": null, "x": true}], "r": true, "h": "Piensa en el reparto final, pague quien pague primero: alquiler, suministros, compra, vacaciones, reparaciones…", "n": 0}, {"id": "Q14", "s": "S5", "t": "Cuando alguien paga un gasto del hogar desde su cuenta personal (tarjeta, recibo o Bizum), ¿qué hacéis?", "k": "radio", "o": [{"l": "Casi nunca pasa", "d": null, "x": false}, {"l": "Se le devuelve desde la cuenta común", "d": null, "x": false}, {"l": "Se compensa más adelante (con otros gastos o en la siguiente aportación)", "d": null, "x": false}, {"l": "Lo asume quien lo paga", "d": null, "x": false}, {"l": "Depende del importe o del gasto", "d": null, "x": false}, {"l": "Otra forma", "d": null, "x": true}], "r": true, "h": "Por ejemplo, la compra pagada con una tarjeta personal o una cena familiar pagada por Bizum.", "n": 0}, {"id": "Q15", "s": "S5", "t": "Cuando alguien recibe en su cuenta personal dinero que corresponde al hogar, ¿qué hacéis?", "k": "radio", "o": [{"l": "Casi nunca pasa", "d": null, "x": false}, {"l": "Se pasa a la cuenta común", "d": null, "x": false}, {"l": "Se tiene en cuenta en la siguiente aportación o reparto", "d": null, "x": false}, {"l": "Se queda en esa cuenta sin ajustes", "d": null, "x": false}, {"l": "Depende del caso", "d": null, "x": false}, {"l": "Otra forma", "d": null, "x": true}], "r": true, "h": "Por ejemplo, la devolución de una compra familiar o lo que te envía alguien por su parte de una cena (Bizum, transferencia…).", "n": 0}, {"id": "Q16", "s": "S5", "t": "¿Hay gastos del hogar que se reparten con una regla distinta a la habitual?", "k": "radio", "o": [{"l": "No, todo sigue la misma regla", "d": null, "x": false}, {"l": "Sí, algunos gastos se reparten aparte (p. ej., vacaciones o regalos)", "d": null, "x": false}, {"l": "Sí, algunos gastos los paga siempre la misma persona", "d": null, "x": false}, {"l": "Otra situación", "d": null, "x": true}], "r": true, "h": "Por ejemplo, el alquiler sale de la cuenta común pero las vacaciones se pagan a medias aparte.", "n": 0}, {"id": "Q17", "s": "S6a", "t": "¿Cada cuánto hacéis las transferencias o ajustes de dinero entre vosotros (aportaciones, asignaciones o compensaciones)?", "k": "radio", "o": [{"l": "Cada vez que surge un gasto", "d": null, "x": false}, {"l": "Una vez por semana", "d": null, "x": false}, {"l": "Una vez al mes", "d": null, "x": false}, {"l": "Cuando se acumula una cantidad o alguien lo pide", "d": null, "x": false}, {"l": "Casi nunca hacemos ajustes", "d": null, "x": false}, {"l": "Otra", "d": null, "x": true}], "r": true, "h": "", "n": 0}, {"id": "Q18", "s": "S6a", "t": "¿Qué información de las cuentas personales compartís entre vosotros?", "k": "radio", "o": [{"l": "Todo: vemos los movimientos y saldos del otro", "d": null, "x": false}, {"l": "No lo compartimos de forma habitual, solo cuando hace falta comentar algo", "d": null, "x": false}, {"l": "Cada uno ve solo lo suyo", "d": null, "x": false}, {"l": "Otra situación", "d": null, "x": true}], "r": true, "h": "Piensa en movimientos y saldos, nunca en contraseñas.", "n": 0}, {"id": "Q19", "s": "S6b", "t": "¿Qué hacéis con los ingresos extraordinarios?", "k": "radio", "o": [{"l": "Van a la economía común", "d": null, "x": false}, {"l": "Una parte va a lo común y el resto es personal", "d": null, "x": false}, {"l": "Se los queda quien los recibe", "d": null, "x": false}, {"l": "Depende del tipo de ingreso", "d": null, "x": false}, {"l": "No solemos tener ingresos extra", "d": null, "x": false}, {"l": "Otra situación", "d": null, "x": true}], "r": true, "h": "Pagas extra, bonus, devolución de Hacienda, dinero regalado…", "n": 0}, {"id": "Q20", "s": "S6b", "t": "¿Cómo organizáis el ahorro?", "k": "radio", "o": [{"l": "Ahorro común", "d": null, "x": false}, {"l": "Ahorro personal de cada uno", "d": null, "x": false}, {"l": "Ahorro común y personal", "d": null, "x": false}, {"l": "Ahorramos, pero sin una forma establecida", "d": null, "x": false}, {"l": "Ahora mismo no ahorramos", "d": null, "x": false}, {"l": "Otra situación", "d": null, "x": true}], "r": true, "h": "El ahorro puede organizarse de forma distinta, incluso opuesta, al dinero del día a día.", "n": 0}, {"id": "Q21", "s": "S6b", "t": "¿A qué cuenta tenéis vinculado Bizum?", "k": "radio", "o": [{"l": "Cada uno a su cuenta personal", "d": null, "x": false}, {"l": "Al menos uno a una cuenta común", "d": null, "x": false}, {"l": "No usamos Bizum", "d": null, "x": false}, {"l": "Otra configuración", "d": null, "x": true}], "r": true, "h": "", "n": 0}, {"id": "Q22", "s": "S7", "t": "¿Con cuántos bancos distintos gestionáis el día a día del hogar?", "k": "radio", "o": [{"l": "Uno", "d": null, "x": false}, {"l": "Dos", "d": null, "x": false}, {"l": "Tres o más", "d": null, "x": false}], "r": true, "h": "Cuenta también los bancos solo digitales. No cuentes los que usáis solo para ahorro o inversión.", "n": 0}, {"id": "Q23", "s": "S7", "t": "¿Con qué tarjeta pagáis habitualmente los gastos del día a día?", "k": "radio", "o": [{"l": "Tarjeta de débito", "d": null, "x": false}, {"l": "Tarjeta de crédito", "d": null, "x": false}, {"l": "Las dos", "d": null, "x": false}, {"l": "No solemos pagar con tarjeta", "d": null, "x": false}], "r": true, "h": "Si tenéis cuenta común, piensa en las tarjetas asociadas a ella.", "n": 0}, {"id": "Q24", "s": "S7", "t": "Aproximadamente, ¿qué parte del gasto del mes pagáis en efectivo?", "k": "radio", "o": [{"l": "Casi nada (menos del 5 %)", "d": null, "x": false}, {"l": "Una parte pequeña (entre el 5 % y el 25 %)", "d": null, "x": false}, {"l": "Una parte importante (entre el 25 % y el 50 %)", "d": null, "x": false}, {"l": "Más de la mitad", "d": null, "x": false}], "r": true, "h": "No hace falta calcularlo: basta una estimación.", "n": 0}, {"id": "Q25", "s": "S8", "t": "¿Qué herramientas usáis para llevar las cuentas del hogar?", "k": "check", "o": [{"l": "App o web del banco", "d": null, "x": false}, {"l": "Hoja de cálculo (Excel, Google Sheets…)", "d": null, "x": false}, {"l": "App para repartir gastos (Splitwise, Tricount…)", "d": null, "x": false}, {"l": "App de control de gastos o finanzas personales", "d": null, "x": false}, {"l": "Notas o papel", "d": null, "x": false}, {"l": "Conversaciones o grupo de mensajería", "d": null, "x": false}, {"l": "Ninguna", "d": null, "x": false}, {"l": "Otra", "d": null, "x": true}], "r": true, "h": "Si vives solo/a, responde pensando en ti.", "n": 0}, {"id": "Q26", "s": "S8", "t": "¿Habéis buscado alguna vez una app para organizar el dinero del hogar?", "k": "radio", "o": [{"l": "Sí, y usamos una actualmente", "d": null, "x": false}, {"l": "Sí, probamos alguna y la dejamos", "d": null, "x": false}, {"l": "Sí, pero no encontramos ninguna que encajara", "d": null, "x": false}, {"l": "No, no lo hemos necesitado", "d": null, "x": false}, {"l": "No, no se nos había ocurrido", "d": null, "x": false}], "r": true, "h": "Si vives solo/a, responde pensando en ti.", "n": 0}, {"id": "Q26a", "s": "S8", "t": "¿Cuál?", "k": "short", "o": [], "r": false, "h": "Nombre de la app, aunque sea aproximado.", "n": 0, "p": "Q26", "show": [0, 1]}, {"id": "Q26b", "s": "S8", "t": "¿Por qué la dejasteis?", "k": "long", "o": [], "r": false, "h": "", "n": 0, "p": "Q26", "show": [1]}, {"id": "Q27", "s": "S8", "t": "Además de cuando surge algo, ¿cada cuánto revisáis la situación económica del hogar de forma planificada?", "k": "radio", "o": [{"l": "Varias veces por semana", "d": null, "x": false}, {"l": "Una vez por semana", "d": null, "x": false}, {"l": "Una vez al mes", "d": null, "x": false}, {"l": "Cada varios meses", "d": null, "x": false}, {"l": "No la revisamos de forma planificada", "d": null, "x": false}], "r": true, "h": "Por ejemplo, sentarse a mirar saldos, recibos o cuentas pendientes.", "n": 0}, {"id": "Q28", "s": "S8", "t": "Sumando todo, ¿cuánto tiempo dedicáis de media al mes a organizar, revisar o cuadrar el dinero del hogar?", "k": "radio", "o": [{"l": "Menos de 15 minutos", "d": null, "x": false}, {"l": "15–30 minutos", "d": null, "x": false}, {"l": "30–60 minutos", "d": null, "x": false}, {"l": "1–3 horas", "d": null, "x": false}, {"l": "Más de 3 horas", "d": null, "x": false}, {"l": "No sabría decirlo", "d": null, "x": false}], "r": true, "h": "Incluye también lo que dedicáis cuando surge algo. Si lo hacéis cada varios meses, repártelo: 3 horas cada trimestre son 1 hora al mes.", "n": 0}, {"id": "Q29", "s": "S8", "t": "¿Cómo anticipáis los próximos gastos o ingresos?", "k": "check", "o": [{"l": "Presupuesto o previsión con importes concretos", "d": null, "x": false}, {"l": "Revisamos el saldo y los recibos que van a llegar", "d": null, "x": false}, {"l": "Reservamos dinero para gastos u objetivos futuros", "d": null, "x": false}, {"l": "Llevamos una estimación mental", "d": null, "x": false}, {"l": "No hacemos previsiones habitualmente", "d": null, "x": false}, {"l": "Otra forma", "d": null, "x": true}], "r": true, "h": "", "n": 0}, {"id": "Q30", "s": "S9", "t": "En general, ¿cómo de satisfecho/a estás con vuestra forma actual de gestionar el dinero del hogar?", "k": "scale", "o": [{"l": "1 — Nada satisfecho/a", "d": null, "x": false}, {"l": "2", "d": null, "x": false}, {"l": "3", "d": null, "x": false}, {"l": "4", "d": null, "x": false}, {"l": "5 — Muy satisfecho/a", "d": null, "x": false}], "r": true, "h": "", "n": 0}, {"id": "Q31", "s": "S9", "t": "En los últimos tres meses, ¿qué tres cosas os han costado más al gestionar el dinero del hogar? Ordénalas de más a menos.", "k": "rank", "o": [{"l": "Saber cuánto dinero hay disponible de verdad", "d": null, "x": false}, {"l": "Saber en qué se va el dinero", "d": null, "x": false}, {"l": "Anticipar gastos o ingresos futuros", "d": null, "x": false}, {"l": "Calcular cuánto debe aportar cada persona", "d": null, "x": false}, {"l": "Saber quién ha pagado qué y qué queda pendiente", "d": null, "x": false}, {"l": "Separar gastos personales y del hogar", "d": null, "x": false}, {"l": "Controlar tarjetas de crédito, cuotas o devoluciones", "d": null, "x": false}, {"l": "Reunir la información de varias cuentas o bancos", "d": null, "x": false}, {"l": "Mantener el registro al día", "d": null, "x": false}, {"l": "Ponerse de acuerdo o compartir la información", "d": null, "x": false}, {"l": "Otra", "d": null, "x": true}], "r": true, "h": "Toca primero la que más os cuesta, después la segunda y la tercera. Para cambiar el orden, toca una marcada para quitarla.", "n": 3}, {"id": "Q32", "s": "S9", "t": "Si pudieras simplificar una sola tarea relacionada con el dinero del hogar, ¿cuál sería?", "k": "text", "o": [], "r": false, "h": "No incluyas datos que puedan identificaros.", "n": 0}, {"id": "Q33", "s": "S10", "t": "¿En qué tramo están aproximadamente los ingresos netos mensuales del hogar?", "k": "radio", "o": [{"l": "Prefiero no decirlo", "d": null, "x": false}, {"l": "Menos de 1.500 €", "d": null, "x": false}, {"l": "1.500–2.499 €", "d": null, "x": false}, {"l": "2.500–3.499 €", "d": null, "x": false}, {"l": "3.500–4.999 €", "d": null, "x": false}, {"l": "5.000 € o más", "d": null, "x": false}, {"l": "Varían demasiado para estimarlo", "d": null, "x": false}], "r": false, "h": "", "n": 0}, {"id": "Q34", "s": "S10", "t": "¿Cómo te ha llegado el cuestionario?", "k": "radio", "o": [{"l": "Invitación directa de quien organiza la encuesta", "d": null, "x": false}, {"l": "Me lo ha reenviado alguien de mi entorno", "d": null, "x": false}, {"l": "Por otro canal", "d": null, "x": true}], "r": false, "h": "", "n": 0}, {"id": "Q35", "s": "S10", "t": "¿Hay algo de vuestra forma de organizaros que el cuestionario no haya recogido o que quieras aclarar?", "k": "text", "o": [], "r": false, "h": "Aquí puedes explicar «Otra composición» u «Otra organización». No incluyas nombres, empresas, ubicaciones exactas ni números de cuenta.", "n": 0}]};
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxO898kmHaZ7_h15BHBN-rDQHnGMTwF9gmsGOU8E5s4NRO_McvQu9xx2e0qlQJw2BrY/exec';
+const CLAVE = 'fini-encuesta-2026', VERSION = 'v0.8';
+const PILOTO = /piloto/.test(location.hash), REVISION = /revision/.test(location.hash);
+const KS = 'fini_encuesta_enviada', KP = 'fini_encuesta_progreso', KQ = 'fini_encuesta_pendiente';
+const ls = {get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }, del(k){ try { localStorage.removeItem(k); } catch (e) {} }};
+if (REVISION) document.body.classList.add('rv');
+if (PILOTO || REVISION) { const m = document.getElementById('mode'); m.hidden = false; m.textContent = PILOTO ? 'Modo piloto' : 'Modo revisión'; }
+const app = document.getElementById('app');
+const secById = Object.fromEntries(D.secs.map(s => [s.id, s]));
+const order = D.secs.map(s => s.id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st = {cur: null, hist: [], ans: {}, other: {}, t0: null, t1: null, review: false};
+
+document.getElementById('introtxt').textContent = D.intro;
+document.getElementById('ttl').textContent = D.title;
+
+function qsOf(sid){ return D.qs.filter(q => q.s === sid && !q.p); }
+function subsOf(id){ return D.qs.filter(q => q.p === id); }
+function subOn(sq){ const a = st.ans[sq.p]; return typeof a === 'number' && sq.show.includes(a); }
+
+function rankHtml(q, o, i){
+  const id = `${q.id}_${i}`, ord = (st.ans[q.id] || []).indexOf(i);
+  const route = o.d ? `<span class="route">→ ${esc(o.d)}</span>` : '';
+  const other = o.x ? `<input class="other${ord >= 0 ? ' on' : ''}" id="${id}_t" data-q="${q.id}" data-i="${i}" placeholder="Especifica" value="${esc((st.other[q.id] || {})[i])}" aria-label="Especifica">` : '';
+  return `<label class="opt rk" for="${id}"><input type="checkbox" class="rkb" id="${id}" name="${q.id}" value="${i}"${ord >= 0 ? ' checked' : ''}><b class="badge" aria-hidden="true">${ord >= 0 ? ord + 1 : ''}</b><span>${esc(o.l)}${o.x ? ' (especifica)' : ''} ${route}${other}</span></label>`;
+}
+function subHtml(sq){
+  const v = esc(st.ans[sq.id]);
+  const field = sq.k === 'short' ? `<input class="free" id="${sq.id}_t" data-q="${sq.id}" value="${v}">` : `<textarea class="free" id="${sq.id}_t" data-q="${sq.id}" placeholder="Tu respuesta">${v}</textarea>`;
+  return `<div class="sub" id="sub_${sq.id}"${subOn(sq) ? '' : ' hidden'}><p class="meta">${sq.id}</p><label for="${sq.id}_t">${esc(sq.t)} <span class="help">(opcional)</span></label>${sq.h ? `<p class="help">${esc(sq.h)}</p>` : ''}${field}</div>`;
+}
+function optHtml(q, o, i){
+  const id = `${q.id}_${i}`, name = q.id;
+  const sel = q.k === 'check' ? (st.ans[q.id] || []).includes(i) : st.ans[q.id] === i;
+  const type = q.k === 'check' ? 'checkbox' : 'radio';
+  const route = o.d ? `<span class="route">→ ${esc(o.d)}</span>` : '';
+  const other = o.x ? `<input class="other${sel ? ' on' : ''}" id="${id}_t" data-q="${q.id}" data-i="${i}" placeholder="Especifica" value="${esc((st.other[q.id] || {})[i])}" aria-label="Especifica">` : '';
+  return `<label class="opt" for="${id}"><input type="${type}" id="${id}" name="${name}" value="${i}"${sel ? ' checked' : ''}><span>${esc(o.l)}${o.x ? ' (especifica)' : ''} ${route}${other}</span></label>`;
+}
+
+function qHtml(q, n){
+  let body = '';
+  if (q.k === 'radio' || q.k === 'check') body = `<div class="opts">${q.o.map((o, i) => optHtml(q, o, i)).join('')}</div>`;
+  if (q.k === 'rank') body = `<div class="opts">${q.o.map((o, i) => rankHtml(q, o, i)).join('')}</div><p class="full" aria-live="polite"></p>`;
+  body += subsOf(q.id).map(subHtml).join('');
+  if (q.k === 'scale') body = `<div class="scale">${q.o.map((o, i) => `<label for="${q.id}_${i}"><input type="radio" id="${q.id}_${i}" name="${q.id}" value="${i}"${st.ans[q.id] === i ? ' checked' : ''}>${i + 1}</label>`).join('')}</div><div class="ends"><span>Nada satisfecho/a</span><span>Muy satisfecho/a</span></div>`;
+  if (q.k === 'text') body = `<textarea class="free" id="${q.id}_t" data-q="${q.id}" placeholder="Tu respuesta">${esc(st.ans[q.id])}</textarea>`;
+  const hint = q.n ? '' : (q.k === 'check' ? 'Puedes marcar varias.' : '');
+  const help = [q.h, hint].filter(Boolean).join(' ');
+  return `<section class="sheet q" id="b_${q.id}">
+    <p class="meta">${q.id} · ${esc(q.s)}</p>
+    <h3>${esc(q.t)}${q.r ? '<span class="req" aria-label="obligatoria">*</span>' : ''}</h3>
+    ${help ? `<p class="help">${esc(help)}</p>` : ''}
+    ${body}
+    <p class="msg">${q.k === 'rank' ? `Elige ${q.n} opciones por orden.` : q.n ? `Marca exactamente ${q.n} opciones.` : (q.k === 'check' ? 'Marca al menos una opción.' : 'Esta pregunta es obligatoria.')}</p>
+  </section>`;
+}
+
+function render(){
+  const s = secById[st.cur];
+  const qs = qsOf(s.id);
+  app.innerHTML = `<section class="sheet head"><p class="kicker">Sección ${order.indexOf(s.id) + 1} de ${order.length}${s.optional ? ' · opcional' : ''}</p><h2>${esc(s.title)}</h2>${s.desc ? `<p class="desc">${esc(s.desc)}</p>` : ''}<p class="meta">${esc(s.id)} · al terminar → ${esc(s.next || 'según la respuesta')}</p></section>` + qs.map(qHtml).join('');
+  document.getElementById('back').hidden = false;
+  document.getElementById('next').textContent = nextSec() === null && !hasRouter(s.id) ? 'Enviar' : 'Siguiente';
+  document.getElementById('step').textContent = '';
+  setProg(order.indexOf(s.id) / order.length);
+  window.scrollTo({top: 0});
+}
+
+function hasRouter(sid){ return qsOf(sid).some(q => q.o.some(o => o.d)); }
+function nextSec(){
+  const s = secById[st.cur];
+  for (const q of qsOf(s.id)) {
+    const a = st.ans[q.id];
+    if (typeof a === 'number' && q.o[a] && q.o[a].d) return q.o[a].d;
+  }
+  return s.next;
+}
+function setProg(f){ document.getElementById('prog').style.width = Math.round(f * 100) + '%'; }
+
+function valid(){
+  let first = null;
+  for (const q of qsOf(st.cur)) {
+    const a = st.ans[q.id];
+    let ok = true;
+    if (q.r) ok = (q.k === 'check' || q.k === 'rank') ? (q.n ? (a || []).length === q.n : (a || []).length > 0) : (typeof a === 'number' || (q.k === 'text' && a));
+    const sel = (q.k === 'check' || q.k === 'rank') ? (a || []) : (typeof a === 'number' ? [a] : []);
+    for (const i of sel) if (q.o[i] && q.o[i].x && !((st.other[q.id] || {})[i] || '').trim()) ok = false;
+    const box = document.getElementById('b_' + q.id);
+    box.classList.toggle('bad', !ok);
+    if (!ok && !first) first = box;
+  }
+  if (first) first.scrollIntoView({behavior: 'smooth', block: 'start'});
+  return !first;
+}
+
+function payload(){
+  const r = {};
+  for (const q of st.hist.flatMap(qsOf)) {
+    const a = st.ans[q.id];
+    if (a === undefined || a === '' || (Array.isArray(a) && !a.length)) continue;
+    if (q.k === 'radio') r[q.id] = q.o[a].l;
+    else if (q.k === 'scale') r[q.id] = a + 1;
+    else if (q.k === 'check') r[q.id] = a.map(i => q.o[i].l).join(' | ');
+    else if (q.k === 'rank') a.forEach((i, n) => { r[`${q.id}_${n + 1}`] = q.o[i].l; });
+    else r[q.id] = a;
+    const sel = Array.isArray(a) ? a : [a];
+    const ot = sel.filter(i => q.o[i] && q.o[i].x).map(i => (st.other[q.id] || {})[i]).filter(Boolean);
+    if (ot.length) r[q.id + '_otro'] = ot.join(' | ');
+    for (const sq of subsOf(q.id).filter(subOn)) if (st.ans[sq.id]) r[sq.id] = st.ans[sq.id];
+  }
+  return {clave: CLAVE, version: VERSION, modo: PILOTO ? 'piloto' : (REVISION ? 'revision' : 'real'), recorrido: st.hist.join(' > '), duracion_seg: Math.round(((st.t1 || Date.now()) - st.t0) / 1000), respuestas: r};
+}
+function post(body){
+  return fetch(ENDPOINT, {method: 'POST', body: JSON.stringify(body)}).then(res => res.json()).then(j => { if (!j.ok) throw new Error(j.error || 'error'); });
+}
+function send(){
+  st.t1 = Date.now();
+  const btn = document.getElementById('next');
+  if (!ENDPOINT || ENDPOINT.startsWith('/*')) { st.saved = false; finish(); return; }
+  const body = payload();
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  document.querySelectorAll('.err').forEach(e => e.remove());
+  post(body).then(() => {
+    st.saved = true;
+    if (!PILOTO && !REVISION) ls.set(KS, new Date().toISOString().slice(0, 10));
+    ls.del(KP); ls.del(KQ);
+    finish();
+  }).catch(() => {
+    ls.set(KQ, JSON.stringify(body));
+    btn.disabled = false; btn.textContent = 'Reintentar envío';
+    const e = document.createElement('p'); e.className = 'sheet err'; e.textContent = 'No se ha podido enviar la respuesta. Comprueba la conexión y pulsa «Reintentar envío». No se ha perdido nada.';
+    app.appendChild(e); e.scrollIntoView({behavior: 'smooth', block: 'center'});
+  });
+}
+function share(){
+  const url = location.origin + location.pathname;
+  const data = {title: D.title, text: 'Encuesta anónima de unos 7 minutos sobre cómo organizan los hogares el dinero del día a día:', url};
+  if (navigator.share) { navigator.share(data).catch(() => {}); return; }
+  navigator.clipboard.writeText(url).then(() => { document.getElementById('next').textContent = 'Enlace copiado'; }).catch(() => { document.getElementById('next').textContent = url; });
+}
+function finish(){
+  st.t1 = st.t1 || Date.now();
+  st.cur = 'done';
+  const secs = Math.round((st.t1 - st.t0) / 1000);
+  const seen = st.hist.flatMap(qsOf);
+  const seenAll = seen.flatMap(q => [q, ...subsOf(q.id).filter(subOn)]);
+  const answered = seenAll.filter(q => { const a = st.ans[q.id]; return Array.isArray(a) ? a.length : (a !== undefined && a !== ''); });
+  const lines = answered.map(q => {
+    const a = st.ans[q.id];
+    const txt = (q.k === 'text' || q.k === 'short' || q.k === 'long') ? a : (Array.isArray(a) ? a : [a]).map((i, n) => (q.k === 'rank' ? `${n + 1}. ` : '') + q.o[i].l + ((st.other[q.id] || {})[i] ? `: ${st.other[q.id][i]}` : '')).join(' · ');
+    return {q, txt};
+  });
+  const thanks = `<section class="sheet head done">
+    <h2>Respuesta enviada</h2>
+    <p class="lead">${esc(D.fin)}</p>
+  </section>`;
+  if (!PILOTO && !REVISION) {
+    app.innerHTML = thanks;
+    document.getElementById('next').textContent = 'Compartir la encuesta';
+    document.getElementById('back').hidden = true;
+    setProg(1); window.scrollTo({top: 0});
+    return;
+  }
+  app.innerHTML = thanks.replace('Respuesta enviada', st.saved ? 'Respuesta enviada' : 'Cuestionario completado (sin guardar)') + `
+  <section class="sheet">
+    <p class="kicker">Datos del piloto (solo en modo piloto o revisión)</p>
+    <div class="stats">
+      <div><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b><small>minutos</small></div>
+      <div><b>${seen.length}</b><small>preguntas vistas</small></div>
+      <div><b>${answered.length}</b><small>respondidas</small></div>
+    </div>
+    <p class="path">Recorrido: ${st.hist.map(esc).join(' → ')}</p>
+    <button class="btn" id="copy">Copiar respuestas</button><span class="copied" id="cmsg"></span>
+    <textarea id="copybox" readonly></textarea>
+    <details><summary>Ver respuestas</summary><ul class="ans">${lines.map(l => `<li><b>${l.q.id} · ${esc(l.q.t)}</b>${esc(l.txt)}</li>`).join('')}</ul></details>
+  </section>`;
+  const text = `Tiempo ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} · Recorrido ${st.hist.join(' > ')}\n` + lines.map(l => `${l.q.id}\t${l.txt}`).join('\n');
+  document.getElementById('copy').onclick = () => {
+    navigator.clipboard.writeText(text).then(() => { document.getElementById('cmsg').textContent = 'Copiado'; })
+      .catch(() => { const b = document.getElementById('copybox'); b.style.display = 'block'; b.value = text; b.select(); document.getElementById('cmsg').textContent = 'Selecciona y copia el texto'; });
+  };
+  document.getElementById('next').textContent = 'Empezar de nuevo';
+  document.getElementById('back').hidden = false;
+  setProg(1);
+  window.scrollTo({top: 0});
+}
+
+const introHTML = app.innerHTML;
+let saved = null;
+function renderAll(){
+  if (!saved) saved = {next: document.getElementById('next').textContent, back: document.getElementById('back').hidden};
+  st.all = true;
+  app.innerHTML = `<section class="sheet head"><h2>Todo el cuestionario</h2><p class="desc">Todas las secciones y preguntas, incluidas las de recorridos que no son el tuyo. Cada sección indica a dónde lleva; en Q01 y Q09 cada opción muestra su destino. Lo que marques aquí no cuenta para tu recorrido.</p></section>` +
+    D.secs.map(s => `<p class="secsep">${esc(s.id)} · ${esc(s.title)} · al terminar → ${esc(s.next || 'según la respuesta')}</p>` + qsOf(s.id).map(q => qHtml(q).replace(/id="/g, 'id="all_').replace(/for="/g, 'for="all_').replace(/name="/g, 'name="all_')).join('')).join('');
+  document.getElementById('next').textContent = 'Volver';
+  document.getElementById('back').hidden = true;
+  window.scrollTo({top: 0});
+}
+function leaveAll(){
+  st.all = false;
+  const sv = saved; saved = null;
+  if (st.cur === null) { app.innerHTML = introHTML; document.getElementById('next').textContent = 'Empezar'; document.getElementById('back').hidden = true; window.scrollTo({top: 0}); }
+  else if (st.cur === 'done') finish();
+  else render();
+}
+document.getElementById('all').onclick = () => { st.all ? leaveAll() : renderAll(); };
+
+function advance(box){
+  setTimeout(() => {
+    let n = box.nextElementSibling;
+    while (n && !n.classList.contains('q')) n = n.nextElementSibling;
+    if (n) n.scrollIntoView({behavior: 'smooth', block: 'start'});
+    else window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'smooth'});
+  }, 280);
+}
+function keep(){ if (st.cur && st.cur !== 'done') ls.set(KP, JSON.stringify(st)); }
+function go(sid){ st.cur = sid; st.hist.push(sid); render(); keep(); }
+
+document.getElementById('next').onclick = () => {
+  if (st.all) { leaveAll(); return; }
+  if (st.cur === null) { st.t0 = Date.now(); go(order[0]); return; }
+  if (st.cur === 'done') { if (!PILOTO && !REVISION) { share(); return; } ls.del(KP); location.reload(); return; }
+  if (!valid()) return;
+  const n = nextSec();
+  if (n) go(n); else send();
+};
+document.getElementById('back').onclick = () => {
+  if (st.cur === 'done') { if (st.saved) return; st.t1 = null; st.cur = st.hist[st.hist.length - 1]; render(); return; }
+  st.hist.pop();
+  if (!st.hist.length) { ls.del(KP); location.reload(); return; }
+  st.cur = st.hist[st.hist.length - 1]; render();
+};
+app.addEventListener('change', e => {
+  if (st.all) return;
+  const el = e.target;
+  if (el.matches('input[type=radio]')) {
+    st.ans[el.name] = +el.value;
+    el.closest('.q').classList.remove('bad');
+    const box = el.closest('.q'), q = D.qs.find(x => x.id === el.name);
+    box.querySelectorAll('.other').forEach(o => o.classList.toggle('on', +o.dataset.i === +el.value));
+    let opened = null;
+    subsOf(el.name).forEach(sq => { const d = document.getElementById('sub_' + sq.id); d.hidden = !subOn(sq); if (!d.hidden && !opened) opened = d; });
+    if (opened) setTimeout(() => opened.scrollIntoView({behavior: 'smooth', block: 'center'}), 250);
+    else if (q && !q.o[+el.value].x) advance(box);
+  }
+  if (el.matches('input.rkb')) {
+    const q = D.qs.find(x => x.id === el.name), box = el.closest('.q');
+    let ord = [...(st.ans[el.name] || [])];
+    const i = +el.value;
+    if (el.checked) {
+      if (ord.length >= q.n) { el.checked = false; box.querySelector('.full').textContent = `Ya has elegido ${q.n}. Toca una marcada para quitarla.`; return; }
+      ord.push(i);
+    } else ord = ord.filter(x => x !== i);
+    st.ans[el.name] = ord;
+    box.querySelector('.full').textContent = '';
+    box.classList.remove('bad');
+    box.querySelectorAll('input.rkb').forEach(c => { const n = ord.indexOf(+c.value); c.closest('.opt').querySelector('.badge').textContent = n >= 0 ? n + 1 : ''; });
+    box.querySelectorAll('.other').forEach(o => o.classList.toggle('on', ord.includes(+o.dataset.i)));
+    if (ord.length === q.n && !ord.some(x => q.o[x].x)) advance(box);
+    return;
+  }
+  if (el.matches('input[type=checkbox]')) {
+    const set = new Set(st.ans[el.name] || []);
+    el.checked ? set.add(+el.value) : set.delete(+el.value);
+    st.ans[el.name] = [...set].sort((a, b) => a - b);
+    el.closest('.q').classList.remove('bad');
+    const o = document.getElementById(el.id + '_t'); if (o) o.classList.toggle('on', el.checked);
+  }
+  keep();
+  if (st.cur && st.cur !== 'done') document.getElementById('next').textContent = nextSec() === null && !hasRouter(st.cur) ? 'Enviar' : 'Siguiente';
+});
+app.addEventListener('focusout', keep);
+app.addEventListener('input', e => {
+  if (st.all) return;
+  const el = e.target;
+  if (el.classList.contains('other')) { (st.other[el.dataset.q] ||= {})[+el.dataset.i] = el.value; }
+  if (el.classList.contains('free')) st.ans[el.dataset.q] = el.value;
+});
+app.addEventListener('click', e => { if (e.target.classList.contains('other')) e.preventDefault(); });
+const rev = document.getElementById('rev');
+rev.onclick = () => { st.review = !st.review; rev.setAttribute('aria-pressed', st.review); document.body.classList.toggle('review', st.review); };
+
+window.claude?.hot?.snapshot?.(() => st);
+const start = d => {
+  if (!(d && d.cur)) { try { const p = JSON.parse(ls.get(KP) || 'null'); if (p && p.cur && p.cur !== 'done') { p.all = false; d = p; } } catch (e) {} }
+  const pend = ls.get(KQ);
+  if (pend && ENDPOINT && !ENDPOINT.startsWith('/*')) { try { post(JSON.parse(pend)).then(() => { ls.del(KQ); ls.del(KP); if (!PILOTO && !REVISION) ls.set(KS, new Date().toISOString().slice(0, 10)); }).catch(() => {}); } catch (e) {} }
+  if (!(d && d.cur) && ls.get(KS) && !PILOTO && !REVISION) {
+    const n = document.createElement('p'); n.className = 'note';
+    n.innerHTML = 'Ya se envió una respuesta desde este dispositivo. ¡Gracias! Si en este dispositivo responde otro hogar distinto, puede empezar igualmente.';
+    document.getElementById('intro').appendChild(n);
+  }
+  if (d && d.cur) { st = d; document.body.classList.toggle('review', !!st.review); rev.setAttribute('aria-pressed', !!st.review); st.cur === 'done' ? finish() : render(); }
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
